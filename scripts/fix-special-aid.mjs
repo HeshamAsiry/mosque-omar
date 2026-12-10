@@ -125,40 +125,46 @@ if (reportStart < 0 || reportEnd < 0) throw new Error('Reports function boundary
 let report = s.slice(reportStart, reportEnd);
 report = mustReplace(
   report,
-  "baseFor=c=>Number(paymentFor(c.id).base_amount??caseAmount(c,amounts))",
-  "baseFor=c=>{const saved=Number(paymentFor(c.id).base_amount??0);return saved>0?saved:caseAmount(c,amounts)}",
-  'report base fallback'
-);
-report = mustReplace(
-  report,
-  "totalFor=c=>Number(paymentFor(c.id).total_amount??(baseFor(c)+extraFor(c)))",
-  "totalFor=c=>{const saved=Number(paymentFor(c.id).total_amount??0);return saved>0?saved:baseFor(c)+extraFor(c)}",
-  'report total fallback'
-);
-report = mustReplace(
-  report,
-  "({no:i+1,name:c.mother_name,amount:baseFor(c),extra:extraFor(c),total:totalFor(c)})",
-  "({no:i+1,name:c.mother_name,category:aidCategoryLabel(c),amount:baseFor(c),extra:extraFor(c),total:totalFor(c)})",
+  "({no:i+1,name:c.mother_name,amount:caseAmount(c,amounts)})",
+  "({no:i+1,name:c.mother_name,category:aidCategoryLabel(c),amount:caseAmount(c,amounts)})",
   'aid report category data'
 );
 report = mustReplace(
   report,
-  '<th className="name">الاسم</th><th className="amount">المبلغ الأساسي</th>',
-  '<th className="name">الاسم</th><th className="category">الفئة</th><th className="amount">المبلغ الأساسي</th>',
+  '<th className="serial">م</th><th className="name">الاسم</th><th className="amount">ج</th>',
+  '<th className="serial">م</th><th className="name">الاسم</th><th className="category">الفئة</th><th className="amount">ج</th>',
   'aid statement category header'
 );
 report = mustReplace(
   report,
-  '<td className="name">{r.name}</td><td>{money(r.amount)}</td>',
-  '<td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td>',
+  '<td>{r.no}</td><td className="name">{r.name}</td><td>{money(r.amount)}</td><td></td><td></td>',
+  '<td>{r.no}</td><td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td><td></td>',
   'aid statement category cell'
 );
 report = report.replace(
-  '.print-table .serial{width:10%}.print-table .amount{width:13%}',
-  '.print-table .serial{width:9%}.print-table .category{width:14%}.print-table .amount{width:13%}'
+  '.print-table .serial{width:5%}.print-table .name{width:31%',
+  '.print-table .serial{width:5%}.print-table .name{width:25%}.print-table .category{width:14%'
 );
 s = s.slice(0, reportStart) + report + s.slice(reportEnd);
 
+
+const familyStart = s.indexOf('function Family(');
+const familyEnd = s.indexOf('\nfunction Amounts', familyStart);
+if (familyStart < 0 || familyEnd < 0) throw new Error('Family component boundaries not found');
+let family = s.slice(familyStart, familyEnd);
+family = mustReplace(
+  family,
+  "setBusy(true);const{error}=await supabase.from('cases').update({mother_name:f.mother_name.trim()",
+  "setBusy(true);const categoryChanged=c.case_type==='aid'&&!converting&&(f.aid_category||'regular')!==(c.aid_category||'regular');const{error}=await supabase.from('cases').update({mother_name:f.mother_name.trim()",
+  'family category change detection'
+);
+const familyUpdate = family.indexOf("const{error}=await supabase.from('cases').update");
+const familyUpdateError = family.indexOf("if(error){alert(error.message);setBusy(false);return}", familyUpdate);
+if (familyUpdate < 0 || familyUpdateError < 0) throw new Error('Family update result boundary not found');
+const afterFamilyError = familyUpdateError + "if(error){alert(error.message);setBusy(false);return}".length;
+const syncBlock = "if(categoryChanged&&c.status==='active'){const rule=amounts.find(x=>x.case_type==='aid'&&(x.aid_category||'regular')===f.aid_category&&(x.child_count==null||Number(x.child_count)===0));const{data:monthRow,error:monthError}=await supabase.from('monthly_payments').select('id,paid,extra_amount').eq('case_id',c.id).eq('month',monthKey(new Date())).maybeSingle();if(monthError){alert('تم تعديل مسار الحالة، لكن تعذر قراءة مستحق الشهر الحالي: '+monthError.message)}else if(monthRow&&!monthRow.paid){const base=Number(rule?.amount||0),extra=Number(monthRow.extra_amount||0);const{error:paymentError}=await supabase.from('monthly_payments').update({base_amount:base,total_amount:base+extra,amount:base+extra,updated_at:new Date().toISOString()}).eq('id',monthRow.id);if(paymentError)alert('تم تعديل مسار الحالة، لكن تعذر تحديث مبلغ الشهر الحالي: '+paymentError.message)}}";
+family = family.slice(0, afterFamilyError) + syncBlock + family.slice(afterFamilyError);
+s = s.slice(0, familyStart) + family + s.slice(familyEnd);
 const cssPath = 'src/styles.css';
 let css = fs.readFileSync(cssPath, 'utf8');
 if (!css.includes('Special aid path selector')) {
