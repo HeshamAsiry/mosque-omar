@@ -132,36 +132,26 @@ report = mustReplace(
 report = mustReplace(
   report,
   '<th className="serial">م</th><th className="name">الاسم</th><th className="amount">ج</th>',
-  '<th className="serial">م</th><th className="name">الاسم</th><th className="category">الفئة</th><th className="amount">ج</th>',
-  'aid statement category header'
+  '<th className="serial-cell">م</th><th className="name-cell">الاسم</th><th className="amount-cell">ج</th>',
+  'aid statement reference columns'
 );
 report = mustReplace(
   report,
   '<td>{r.no}</td><td className="name">{r.name}</td><td>{money(r.amount)}</td><td></td><td></td>',
-  '<td>{r.no}</td><td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td><td></td><td></td>',
-  'aid statement category cell'
-);
-report = report.replace(
-  '.print-table .serial{width:5%}.print-table .name{width:31%',
-  '.print-table .serial{width:5%}.print-table .name{width:25%}.print-table .category{width:14%'
+  '<td className="serial-cell">{r.no}</td><td className="name-cell">{r.name}{r.category===\'مساعدة خاصة\'&&<small className="aid-category-label">خاصة</small>}</td><td className="amount-cell">{money(r.amount)}</td><td className="extra-cell"></td><td className="signature-cell"></td>',
+  'aid statement rows with special-path label'
 );
 report = mustReplace(
   report,
-  '<table className="print-table"><thead><tr><th className="serial">م</th><th className="name">الاسم</th><th className="category">الفئة</th><th className="amount">ج</th><th className="extra">+</th><th className="signature-cell">التوقيع</th></tr></thead>',
-  '<table className="print-table aid-statement"><colgroup><col style={{width:"5%"}}/><col style={{width:"28%"}}/><col style={{width:"14%"}}/><col style={{width:"10%"}}/><col style={{width:"6%"}}/><col style={{width:"37%"}}/></colgroup><thead><tr><th className="serial-cell">م</th><th className="name-cell">الاسم</th><th className="category-cell">الفئة</th><th className="amount-cell">ج</th><th className="extra-cell">+</th><th className="signature-cell">التوقيع</th></tr></thead>',
-  'fixed aid statement column layout'
-);
-report = mustReplace(
-  report,
-  '<td>{r.no}</td><td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td><td></td><td></td>',
-  '<td className="serial-cell">{r.no}</td><td className="name-cell">{r.name}</td><td className="category-cell">{r.category}</td><td className="amount-cell">{money(r.amount)}</td><td className="extra-cell"></td><td className="signature-cell"></td>',
-  'fixed aid statement body cells'
+  '<table className="print-table"><thead><tr><th className="serial-cell">م</th><th className="name-cell">الاسم</th><th className="amount-cell">ج</th><th className="extra">+</th><th className="signature-cell">التوقيع</th></tr></thead>',
+  '<table className="print-table aid-statement"><colgroup><col style={{width:"5.4%"}}/><col style={{width:"33.4%"}}/><col style={{width:"11.5%"}}/><col style={{width:"9.8%"}}/><col style={{width:"39.9%"}}/></colgroup><thead><tr><th className="serial-cell">م</th><th className="name-cell">الاسم</th><th className="amount-cell">ج</th><th className="extra-cell">+</th><th className="signature-cell">التوقيع</th></tr></thead>',
+  'reference-matched aid statement column layout'
 );
 report = mustReplace(
   report,
   '@page{size:A4 portrait;margin:10mm}',
-  '.print-table.aid-statement{width:100%!important;max-width:100%!important;table-layout:fixed!important}.print-table.aid-statement th,.print-table.aid-statement td{box-sizing:border-box!important;min-width:0!important;padding:4px 3px!important;white-space:normal!important}.print-table.aid-statement .serial-cell{width:5%!important;max-width:5%!important}.print-table.aid-statement .name-cell{width:28%!important;max-width:28%!important}.print-table.aid-statement .category-cell{width:14%!important;max-width:14%!important}.print-table.aid-statement .amount-cell{width:10%!important;max-width:10%!important}.print-table.aid-statement .extra-cell{width:6%!important;min-width:6%!important;max-width:6%!important;white-space:nowrap!important}.print-table.aid-statement .signature-cell{width:37%!important;min-width:37%!important;max-width:37%!important;white-space:nowrap!important}@page{size:A4 portrait;margin:10mm}',
-  'fixed aid statement print css'
+  '.print-table.aid-statement{width:100%!important;max-width:100%!important;table-layout:fixed!important}.print-table.aid-statement th,.print-table.aid-statement td{box-sizing:border-box!important;min-width:0!important;height:30px!important;padding:3px!important;line-height:1.2!important;white-space:normal!important}.print-table.aid-statement .serial-cell{width:5.4%!important;max-width:5.4%!important}.print-table.aid-statement .name-cell{width:33.4%!important;max-width:33.4%!important;text-align:center!important}.print-table.aid-statement .amount-cell{width:11.5%!important;max-width:11.5%!important}.print-table.aid-statement .extra-cell{width:9.8%!important;min-width:9.8%!important;max-width:9.8%!important;white-space:nowrap!important}.print-table.aid-statement .signature-cell{width:39.9%!important;min-width:39.9%!important;max-width:39.9%!important;white-space:nowrap!important}.print-table.aid-statement .aid-category-label{display:inline-block!important;margin-inline-start:5px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}@page{size:A4 portrait;margin:10mm}',
+  'match reference column widths, row height and signature space'
 );
 s = s.slice(0, reportStart) + report + s.slice(reportEnd);
 
