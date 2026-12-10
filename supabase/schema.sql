@@ -3,9 +3,9 @@ create type case_type as enum ('aid','orphan_sponsorship');
 create type child_gender as enum ('male','female');
 create type case_status as enum ('active','waiting','inactive');
 create type app_role as enum ('admin','reviewer');
-create table public.cases(id uuid primary key default gen_random_uuid(),mother_name text not null,phone text not null,address text not null,case_type case_type not null,notes text,status case_status not null default 'active',priority_override integer,priority_reason text,created_by uuid references auth.users(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table public.cases(id uuid primary key default gen_random_uuid(),mother_name text not null,phone text not null,address text not null,case_type case_type not null,aid_category text not null default 'regular' check(aid_category in ('regular','special')),notes text,status case_status not null default 'active',priority_override integer,priority_reason text,created_by uuid references auth.users(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table public.children(id uuid primary key default gen_random_uuid(),case_id uuid not null references public.cases(id) on delete cascade,name text not null,gender child_gender not null,birth_date date not null,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
-create table public.amount_rules(id uuid primary key default gen_random_uuid(),name text not null,case_type case_type not null,child_count integer,amount numeric(12,2) not null check(amount>=0),is_active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table public.amount_rules(id uuid primary key default gen_random_uuid(),name text not null,case_type case_type not null,aid_category text not null default 'regular' check(aid_category in ('regular','special')),child_count integer,amount numeric(12,2) not null check(amount>=0),is_active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table public.audit_logs(id bigint generated always as identity primary key,user_id uuid references auth.users(id),action text not null,entity_type text not null,entity_id uuid,details jsonb,created_at timestamptz not null default now());
 create table public.profiles(user_id uuid primary key references auth.users(id) on delete cascade,full_name text,role app_role not null default 'reviewer',created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create or replace function public.current_role() returns app_role language sql stable security definer set search_path=public as $$ select coalesce((select role from public.profiles where user_id=auth.uid()),'reviewer'::app_role) $$;
@@ -27,3 +27,7 @@ create policy "authenticated users can update monthly payments" on public.monthl
 create policy "admins can delete monthly payments" on public.monthly_payments for delete to authenticated using(public.current_role()='admin');
 alter publication supabase_realtime add table public.monthly_payments;
 create index if not exists monthly_payments_case_month_idx on public.monthly_payments(case_id,month);
+
+create unique index amount_rules_one_active_aid_category on public.amount_rules(aid_category) where case_type='aid' and is_active=true;
+
+alter table public.cases add constraint cases_orphan_aid_category_check check(case_type='aid' or aid_category='regular');
