@@ -138,7 +138,7 @@ report = mustReplace(
 report = mustReplace(
   report,
   '<td>{r.no}</td><td className="name">{r.name}</td><td>{money(r.amount)}</td><td></td><td></td>',
-  '<td>{r.no}</td><td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td><td></td>',
+  '<td>{r.no}</td><td className="name">{r.name}</td><td>{r.category}</td><td>{money(r.amount)}</td><td></td><td></td>',
   'aid statement category cell'
 );
 report = report.replace(
