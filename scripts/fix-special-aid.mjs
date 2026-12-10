@@ -31,8 +31,8 @@ s = mustReplace(
 );
 s = mustReplace(
   s,
-  "if(!/^[0-9]{11}$/.test(f.phone)){setError('رقم الهاتف يجب أن يتكون من 11 رقمًا بالضبط.');return}if(f.case_type==='orphan_sponsorship'&&kids.length===0)",
-  "if(!/^[0-9]{11}$/.test(f.phone)){setError('رقم الهاتف يجب أن يتكون من 11 رقمًا بالضبط.');return}if(f.case_type==='aid'&&!amounts.some(x=>x.case_type==='aid'&&(x.aid_category||'regular')===f.aid_category&&(x.child_count==null||Number(x.child_count)===0))){setError(f.aid_category==='special'?'يجب ضبط مبلغ المساعدة الخاصة من صفحة المبالغ أولًا.':'لم يتم ضبط مبلغ المساعدات العادية في إعدادات المبالغ.');return}if(f.case_type==='orphan_sponsorship'&&kids.length===0)",
+  "if(!/^\\d{11}$/.test(f.phone)){setError('رقم الهاتف يجب أن يتكون من 11 رقمًا بالضبط.');return}if(f.case_type==='orphan_sponsorship'&&kids.length===0)",
+  "if(!/^\\d{11}$/.test(f.phone)){setError('رقم الهاتف يجب أن يتكون من 11 رقمًا بالضبط.');return}if(f.case_type==='aid'&&!amounts.some(x=>x.case_type==='aid'&&(x.aid_category||'regular')===f.aid_category&&(x.child_count==null||Number(x.child_count)===0))){setError(f.aid_category==='special'?'يجب ضبط مبلغ المساعدة الخاصة من صفحة المبالغ أولًا.':'لم يتم ضبط مبلغ المساعدات العادية في إعدادات المبالغ.');return}if(f.case_type==='orphan_sponsorship'&&kids.length===0)",
   'add-case amount validation'
 );
 s = mustReplace(
